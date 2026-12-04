@@ -114,6 +114,7 @@ function ProfileContent() {
 
     try {
       await apiClient.updateProfile({
+        currentPassword: passwordData.currentPassword,
         password: passwordData.newPassword,
       })
 

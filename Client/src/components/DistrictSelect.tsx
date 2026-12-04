@@ -116,7 +116,7 @@ export default function DistrictSelect({
             : 'border-slate-800 hover:border-slate-700 text-slate-200'
         } ${disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
       >
-        <span className={selectedDistrict ? 'text-white font-medium' : 'text-slate-500'}>
+        <span className={selectedDistrict ? 'text-white font-medium' : 'text-slate-400'}>
           {selectedDistrict ? (
             <span className="flex items-center gap-2">
               <span className="font-semibold text-emerald-400">{selectedDistrict.bn}</span>

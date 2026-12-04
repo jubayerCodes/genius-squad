@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { CreditCard, BookOpen, Users, FileCheck2 } from 'lucide-react'
+import { CreditCard, BookOpen, Users, FileCheck2, QrCode } from 'lucide-react'
 
 export default function AdminNav() {
   const pathname = usePathname()
@@ -13,6 +13,12 @@ export default function AdminNav() {
       href: '/admin',
       icon: CreditCard,
       active: pathname === '/admin',
+    },
+    {
+      label: 'পেমেন্ট সেটিংস',
+      href: '/admin/payment-settings',
+      icon: QrCode,
+      active: pathname.startsWith('/admin/payment-settings'),
     },
     {
       label: 'কোর্স ম্যানেজমেন্ট',

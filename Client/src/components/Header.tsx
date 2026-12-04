@@ -165,7 +165,6 @@ export function Header() {
           href="/"
           onClick={handleLogoClick}
           className="flex items-center gap-3 text-left group cursor-pointer"
-          aria-label="Genius Squad Home"
         >
           <span className="grid size-10 place-items-center rounded-xl bg-[#b7f34a] font-display text-sm font-black text-[#08130f] shadow-[0_0_28px_rgba(183,243,74,.25)] transition group-hover:scale-105">
             GS

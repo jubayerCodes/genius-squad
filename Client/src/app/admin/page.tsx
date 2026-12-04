@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { Enrollment, updateEnrollmentStatus, parseBengaliPrice, toBengaliNumber } from '../../data/mockData'
 import { apiClient } from '../../lib/apiClient'
+import { sanitizeExternalHref } from '../../lib/safeUrl'
 import { useAuth } from '../../context/AuthContext'
 import ProtectedRoute from '../../components/ProtectedRoute'
 import AdminNav from '../../components/AdminNav'
@@ -133,13 +134,21 @@ function AdminContent() {
           </p>
         </div>
 
-        <button
-          onClick={refreshAdminData}
-          disabled={isLoading}
-          className="secondary-button !text-xs !py-2.5 disabled:opacity-50"
-        >
-          {isLoading ? 'রিফ্রেশ হচ্ছে...' : '🔄 ডাটা রিফ্রেশ করুন'}
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <Link
+            href="/admin/payment-settings"
+            className="inline-flex items-center gap-2 rounded-xl border border-[#b7f34a]/30 bg-[#b7f34a]/10 px-4 py-2.5 text-xs font-bold text-[#b7f34a] transition hover:bg-[#b7f34a]/20"
+          >
+            বিকাশ ও নগদ নম্বর / QR পরিবর্তন
+          </Link>
+          <button
+            onClick={refreshAdminData}
+            disabled={isLoading}
+            className="secondary-button !text-xs !py-2.5 disabled:opacity-50"
+          >
+            {isLoading ? 'রিফ্রেশ হচ্ছে...' : '🔄 ডাটা রিফ্রেশ করুন'}
+          </button>
+        </div>
       </div>
 
       {/* KPI Stats Cards */}
@@ -251,9 +260,9 @@ function AdminContent() {
                     <strong className="block text-white text-sm">{item.studentName}</strong>
                     <span className="text-slate-400 block mt-0.5">{item.studentPhone}</span>
                     <a
-                      href={item.facebookUrl || 'https://facebook.com'}
+                      href={sanitizeExternalHref(item.facebookUrl) || 'https://facebook.com'}
                       target="_blank"
-                      rel="noreferrer"
+                      rel="noopener noreferrer"
                       className="text-[11px] text-[#b7f34a] hover:underline"
                     >
                       ফেসবুক প্রোফাইল ↗

@@ -80,6 +80,42 @@ export function toBengaliNumber(num: number): string {
     .join('')
 }
 
+// Normalize Bangladeshi mobile input (supports Bengali digits, hyphens, spaces, +88 prefix)
+export function normalizeBdPhoneInput(raw: string): string {
+  const bengaliToEnglish: Record<string, string> = {
+    '০': '0', '১': '1', '২': '2', '৩': '3', '৪': '4',
+    '৫': '5', '৬': '6', '৭': '7', '৮': '8', '৯': '9',
+  }
+  const ascii = raw
+    .trim()
+    .split('')
+    .map((char) => bengaliToEnglish[char] ?? char)
+    .join('')
+    .replace(/[\s\-()]/g, '')
+
+  if (ascii.startsWith('+880') && ascii.length === 14) {
+    return ascii.slice(3)
+  }
+  if (ascii.startsWith('880') && ascii.length === 13) {
+    return ascii.slice(2)
+  }
+  return ascii
+}
+
+// Format 11-digit BD mobile number into Bengali numerals with dash (e.g. 01700000000 -> ০১৭০০-০০০০০০)
+export function formatBdPhoneBengali(phone: string): string {
+  const englishToBengali: Record<string, string> = {
+    '0': '০', '1': '১', '2': '২', '3': '৩', '4': '৪',
+    '5': '৫', '6': '৬', '7': '৭', '8': '৮', '9': '৯',
+  }
+  const clean = normalizeBdPhoneInput(phone)
+  const grouped = clean.length === 11 ? `${clean.slice(0, 5)}-${clean.slice(5)}` : clean
+  return grouped
+    .split('')
+    .map((char) => englishToBengali[char] ?? char)
+    .join('')
+}
+
 export const INITIAL_COURSES: Course[] = [
   {
     id: 'ssc-final-revision',
@@ -91,7 +127,6 @@ export const INITIAL_COURSES: Course[] = [
     rawPrice: 2490,
     oldPrice: '৳ ৪,০০০',
     accent: '#86efac',
-    privateGroupUrl: 'https://facebook.com/groups/geniussquad-ssc-revision',
     description: 'বোর্ড পরীক্ষার জন্য পরিকল্পিত এই কোর্সে বেসিক থেকে অ্যাডভান্সড প্রতিটি বিষয় সহজভাবে শেখানো হবে। বিগত ১০ বছরের বোর্ড প্রশ্ন সমাধান ও অধ্যায়ভিত্তিক বিশেষ রিভিশন ক্লাস।',
     features: ['১২০+ লাইভ ক্লাস', '৪৫০+ লেকচার শিট', '২৪/৭ ডাউট সলভ গ্রুপ', 'কোর্সের মেয়াদ ১ বছর', 'লাইভ MCQ এক্সাম', 'সাবজেক্ট ফাইনাল পরীক্ষা'],
   },
@@ -105,7 +140,6 @@ export const INITIAL_COURSES: Course[] = [
     rawPrice: 3990,
     oldPrice: '৳ ৬,০০০',
     accent: '#fbbf24',
-    privateGroupUrl: 'https://facebook.com/groups/geniussquad-hsc-academic-2026',
     description: 'এইচএসসি বিজ্ঞান বিভাগের শিক্ষার্থীদের জন্য সম্পূর্ণ সিলেবাস কভার করার মাস্টার কোর্স। বেসিক কনসেপ্ট ক্লিয়ারিং ক্লাস থেকে শুরু করে বোর্ড ও এডমিশন স্ট্যান্ডার্ড প্রস্তুতি।',
     features: ['১৬০+ ইন্টার‍্যাক্টিভ লাইভ ক্লাস', 'প্রিন্টেড লেকচার নোট PDF', 'সাপ্তাহিক মডেল টেস্ট', 'মেন্টরশিপ সাপোর্ট', 'চ্যাপ্টারভিত্তিক টেস্ট', 'রেকর্ডেড ক্লাসের ব্যাকআপ'],
   },
@@ -119,7 +153,6 @@ export const INITIAL_COURSES: Course[] = [
     rawPrice: 1990,
     oldPrice: '৳ ৩,০০০',
     accent: '#67e8f9',
-    privateGroupUrl: 'https://facebook.com/groups/geniussquad-english-ict',
     description: 'এইচএসসির বাধ্যতামূলক বিষয়গুলোতে সর্বোচ্চ নম্বর নিশ্চিত করার বিশেষ কোর্স। গ্রামার, রিডিং, রাইটিং এবং আইসিটির কঠিন প্রোগ্রামিং চ্যাপ্টারগুলো পানির মতো সহজ পদ্ধতিতে শেখানো হবে।',
     features: ['৮০+ স্পেশাল লাইভ ক্লাস', 'টপিকভিত্তিক প্র্যাকটিস বুক', 'নিয়মিত কুইজ এক্সাম', 'টপ স্কোরার গাইডলাইন'],
   },

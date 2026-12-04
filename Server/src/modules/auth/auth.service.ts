@@ -2,11 +2,10 @@ import bcrypt from 'bcryptjs';
 import { prisma } from '../../lib/prisma.js';
 import { memoryStore, isDbConfigured } from '../../lib/dbStore.js';
 import { AppError } from '../../lib/AppError.js';
-import { signToken } from '../../lib/auth.js';
+import { signToken, computePasswordVersion } from '../../lib/auth.js';
 import { IRegisterUser, ILoginUser, IAuthResponse } from './auth.interface.js';
 
 const registerUser = async (payload: IRegisterUser): Promise<IAuthResponse> => {
-  // Check existing email
   if (isDbConfigured) {
     const existing = await prisma.user.findUnique({
       where: { email: payload.email },
@@ -23,7 +22,6 @@ const registerUser = async (payload: IRegisterUser): Promise<IAuthResponse> => {
     }
   }
 
-  // Hash password
   const passwordHash = await bcrypt.hash(payload.password, 10);
   let user: any = null;
 
@@ -79,6 +77,7 @@ const registerUser = async (payload: IRegisterUser): Promise<IAuthResponse> => {
     email: user.email,
     role: user.role,
     name: user.name,
+    pwdVer: computePasswordVersion(passwordHash),
   });
 
   const { passwordHash: _, ...safeUser } = user;
@@ -88,7 +87,6 @@ const registerUser = async (payload: IRegisterUser): Promise<IAuthResponse> => {
 const loginUser = async (credentials: ILoginUser): Promise<IAuthResponse> => {
   const { email, password } = credentials;
 
-  // Look up user in database
   let user: any = null;
   if (isDbConfigured) {
     user = await prisma.user.findUnique({
@@ -104,15 +102,16 @@ const loginUser = async (credentials: ILoginUser): Promise<IAuthResponse> => {
     throw new AppError(401, 'ভুল ইমেইল অথবা পাসওয়ার্ড প্রদান করা হয়েছে।');
   }
 
-  // Verify password
   const isMatch = await bcrypt.compare(password, user.passwordHash);
   if (!isMatch) {
     throw new AppError(401, 'ভুল ইমেইল অথবা পাসওয়ার্ড প্রদান করা হয়েছে।');
   }
 
-  // Check account suspension status
   if (user.isSuspended) {
-    throw new AppError(403, 'আপনার অ্যাকাউন্টটি স্থগিত (Suspended) করা হয়েছে। সহায়তার জন্য কর্তৃপক্ষের সাথে যোগাযোগ করুন।');
+    throw new AppError(
+      403,
+      'আপনার অ্যাকাউন্টটি স্থগিত (Suspended) করা হয়েছে। সহায়তার জন্য কর্তৃপক্ষের সাথে যোগাযোগ করুন।'
+    );
   }
 
   const token = signToken({
@@ -120,13 +119,14 @@ const loginUser = async (credentials: ILoginUser): Promise<IAuthResponse> => {
     email: user.email,
     role: user.role,
     name: user.name,
+    pwdVer: computePasswordVersion(user.passwordHash),
   });
 
   const { passwordHash: _, ...safeUser } = user;
   return { token, user: safeUser };
 };
 
-const getMe = async (userId: string, email: string, role: any, name: string) => {
+const getMe = async (userId: string, _email: string, _role: any, _name: string) => {
   let user: any = null;
 
   if (isDbConfigured) {
@@ -160,20 +160,7 @@ const getMe = async (userId: string, email: string, role: any, name: string) => 
   }
 
   if (!user) {
-    user = {
-      id: userId,
-      name,
-      fatherName: 'প্রযোজ্য নয়',
-      district: 'ঢাকা',
-      upazila: 'ধানমন্ডি',
-      institution: 'শিক্ষা প্রতিষ্ঠান',
-      email,
-      phone: '01700000000',
-      facebookUrl: 'https://facebook.com',
-      role,
-      isSuspended: false,
-      createdAt: new Date(),
-    };
+    throw new AppError(401, 'ব্যবহারকারী অ্যাকাউন্ট খুঁজে পাওয়া যায়নি। অনুগ্রহ করে আবার লগইন করুন।');
   }
 
   return user;

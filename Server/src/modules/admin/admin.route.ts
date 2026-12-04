@@ -2,14 +2,20 @@ import { Router } from 'express';
 import { AdminController } from './admin.controller.js';
 import { CourseController } from '../course/course.controller.js';
 import { ExamController } from '../exam/exam.controller.js';
+import { PaymentSettingsController } from '../paymentSettings/paymentSettings.controller.js';
 import { validateRequest } from '../../middlewares/validateRequest.js';
 import { authGuard } from '../../middlewares/authGuard.js';
-import { courseImageUpload } from '../../middlewares/upload.js';
+import {
+  courseImageUpload,
+  persistValidatedCourseImage,
+  validateUploadedImage,
+} from '../../middlewares/upload.js';
 import {
   verifyEnrollmentValidationSchema,
   updateUserRoleValidationSchema,
   updateUserStatusValidationSchema,
 } from './admin.validation.js';
+import { updatePaymentSettingsValidationSchema } from '../paymentSettings/paymentSettings.validation.js';
 import {
   createCourseValidationSchema,
   updateCourseValidationSchema,
@@ -44,6 +50,7 @@ router.post(
   '/upload',
   authGuard('ADMIN'),
   courseImageUpload.single('image'),
+  persistValidatedCourseImage,
   AdminController.uploadCourseImage
 );
 
@@ -150,6 +157,36 @@ router.delete(
   '/exams/:id/questions/:questionId',
   authGuard('ADMIN'),
   ExamController.deleteQuestion
+);
+
+// ========================
+// Payment Settings (bKash & Nagad Numbers & QR Codes)
+// ========================
+router.get(
+  '/payment-settings',
+  authGuard('ADMIN'),
+  PaymentSettingsController.getPaymentSettings
+);
+
+router.patch(
+  '/payment-settings',
+  authGuard('ADMIN'),
+  validateRequest(updatePaymentSettingsValidationSchema),
+  PaymentSettingsController.updatePaymentSettings
+);
+
+router.post(
+  '/payment-settings/qr/:method',
+  authGuard('ADMIN'),
+  courseImageUpload.single('image'),
+  validateUploadedImage,
+  PaymentSettingsController.uploadQrImage
+);
+
+router.delete(
+  '/payment-settings/qr/:method',
+  authGuard('ADMIN'),
+  PaymentSettingsController.deleteQrImage
 );
 
 export const AdminRoutes = router;

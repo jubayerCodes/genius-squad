@@ -75,11 +75,20 @@ async function seed() {
       });
     }
 
-    // 2. Seed Default Super Admin
-    const adminPasswordHash = await bcrypt.hash('admin123', 10);
+    // 2. Seed Default Super Admin (require explicit env secret in production)
+    const configuredAdminPassword = process.env.SEED_ADMIN_PASSWORD?.trim();
+    if (process.env.NODE_ENV === 'production' && !configuredAdminPassword) {
+      throw new Error('SEED_ADMIN_PASSWORD environment variable is required when seeding in production.');
+    }
+    const adminPasswordHash = await bcrypt.hash(configuredAdminPassword || 'admin123', 10);
     await prisma.user.upsert({
       where: { email: 'admin@geniussquad.com' },
-      update: { role: Role.SUPER_ADMIN },
+      update: {
+        role: Role.SUPER_ADMIN,
+        ...(process.env.NODE_ENV !== 'production' || configuredAdminPassword
+          ? { passwordHash: adminPasswordHash }
+          : {}),
+      },
       create: {
         name: 'Genius Squad Super Admin',
         fatherName: 'Director',
@@ -171,6 +180,17 @@ async function seed() {
         },
       });
     }
+
+    // 4. Seed Default Payment Settings (preserve existing live settings if already configured)
+    await prisma.paymentSettings.upsert({
+      where: { id: 'default' },
+      update: {},
+      create: {
+        id: 'default',
+        bkashNumber: '01700000000',
+        nagadNumber: '01700000000',
+      },
+    });
 
     process.exit(0);
   } catch {

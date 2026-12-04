@@ -1,4 +1,5 @@
 import { Request, Response, NextFunction, ErrorRequestHandler } from 'express';
+import multer from 'multer';
 import { ZodError } from 'zod';
 import { AppError } from '../lib/AppError.js';
 
@@ -8,7 +9,21 @@ export const globalErrorHandler: ErrorRequestHandler = (
   res: Response,
   next: NextFunction
 ): void => {
-  console.error('[API Error]:', err);
+  console.error('[API Error]:', err?.message || err);
+
+  // Handle Multer File Upload Errors
+  if (err instanceof multer.MulterError) {
+    const isTooLarge = err.code === 'LIMIT_FILE_SIZE';
+    const statusCode = isTooLarge ? 413 : 400;
+    res.status(statusCode).json({
+      success: false,
+      statusCode,
+      message: isTooLarge
+        ? 'ছবির সাইজ সর্বোচ্চ ৪ মেগাবাইটের (4MB) মধ্যে হতে হবে।'
+        : err.message,
+    });
+    return;
+  }
 
   // Handle Zod Validation Errors
   if (err instanceof ZodError) {

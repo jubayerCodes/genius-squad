@@ -18,7 +18,7 @@ function assertDbConfigured() {
   }
 }
 
-function validateQuestionOptions(options: string[], correctOption: number) {
+export function validateQuestionOptions(options: string[], correctOption: number) {
   if (correctOption < 0 || correctOption >= options.length) {
     throw new AppError(
       400,
@@ -40,7 +40,7 @@ async function recalculateExamTotalMarks(examId: string): Promise<number> {
   return totalMarks;
 }
 
-interface QuestionForEvaluation {
+export interface QuestionForEvaluation {
   id: string;
   question: string;
   options: string[];
@@ -50,7 +50,7 @@ interface QuestionForEvaluation {
   orderIndex: number;
 }
 
-function evaluateExamAnswers(
+export function evaluateExamAnswers(
   questions: QuestionForEvaluation[],
   rawAnswers: AnswersMap,
   negativeMarking: number
@@ -646,31 +646,51 @@ const startOrResumeExam = async (examId: string, userPayload: TokenPayload) => {
     },
   });
 
-  if (submission) {
-    if (submission.status === 'IN_PROGRESS') {
-      submission = await finalizeExpiredSubmissionIfNeeded(exam, submission);
-    }
-
-    if (submission.status === 'SUBMITTED') {
-      return {
-        alreadySubmitted: true,
-        exam: {
-          id: exam.id,
-          title: exam.title,
+  if (!submission) {
+    try {
+      submission = await prisma.examSubmission.create({
+        data: {
+          examId,
+          userId: userPayload.userId,
+          status: 'IN_PROGRESS',
+          totalQuestions: exam.questions.length,
+          answers: {},
+          startedAt: new Date(),
         },
-      };
+      });
+    } catch (err: any) {
+      // Idempotent recovery when simultaneous double-clicks race past findUnique
+      if (err?.code === 'P2002') {
+        submission = await prisma.examSubmission.findUnique({
+          where: {
+            examId_userId: {
+              examId,
+              userId: userPayload.userId,
+            },
+          },
+        });
+      } else {
+        throw err;
+      }
     }
-  } else {
-    submission = await prisma.examSubmission.create({
-      data: {
-        examId,
-        userId: userPayload.userId,
-        status: 'IN_PROGRESS',
-        totalQuestions: exam.questions.length,
-        answers: {},
-        startedAt: new Date(),
+  }
+
+  if (!submission) {
+    throw new AppError(500, 'পরীক্ষা সেশন শুরু করতে সমস্যা হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।');
+  }
+
+  if (submission.status === 'IN_PROGRESS') {
+    submission = await finalizeExpiredSubmissionIfNeeded(exam, submission);
+  }
+
+  if (submission.status === 'SUBMITTED') {
+    return {
+      alreadySubmitted: true,
+      exam: {
+        id: exam.id,
+        title: exam.title,
       },
-    });
+    };
   }
 
   const maxAllowedSeconds = exam.durationMinutes * 60;

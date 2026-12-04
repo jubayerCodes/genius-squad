@@ -6,5 +6,6 @@ export interface IUpdateProfile {
   institution?: string;
   phone?: string;
   facebookUrl?: string;
+  currentPassword?: string;
   password?: string;
 }

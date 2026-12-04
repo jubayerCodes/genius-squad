@@ -12,6 +12,7 @@ export interface UserEntity {
   facebookUrl: string;
   passwordHash: string;
   role: 'STUDENT' | 'ADMIN';
+  isSuspended?: boolean;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -32,9 +33,38 @@ export interface EnrollmentEntity {
   updatedAt: Date;
 }
 
+export interface PaymentSettingsEntity {
+  id: string;
+  bkashNumber: string;
+  nagadNumber: string;
+  bkashQrUrl: string | null;
+  nagadQrUrl: string | null;
+  bkashQrImageData: string | null;
+  bkashQrImageMime: string | null;
+  nagadQrImageData: string | null;
+  nagadQrImageMime: string | null;
+  updatedBy: string | null;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
 class MemoryStore {
   public users: Map<string, UserEntity> = new Map();
   public enrollments: Map<string, EnrollmentEntity> = new Map();
+  public paymentSettings: PaymentSettingsEntity = {
+    id: 'default',
+    bkashNumber: '01700000000',
+    nagadNumber: '01700000000',
+    bkashQrUrl: null,
+    nagadQrUrl: null,
+    bkashQrImageData: null,
+    bkashQrImageMime: null,
+    nagadQrImageData: null,
+    nagadQrImageMime: null,
+    updatedBy: null,
+    createdAt: new Date(),
+    updatedAt: new Date(),
+  };
 
   constructor() {
     this.seed();

@@ -1,13 +1,18 @@
 'use client'
 
-import React from 'react'
+import React, { useState } from 'react'
 import Link from 'next/link'
+import Image from 'next/image'
 import { Course } from '../data/mockData'
+import { sanitizeImageSrc } from '../lib/safeUrl'
 import { Icon } from './Icon'
 
 export function CourseCard({ course }: { course: Course }) {
   const fallbackImage = '/assets/course-study.jpg'
-  const imageSource = course.thumbnailUrl || fallbackImage
+  const [failedSrc, setFailedSrc] = useState<string | null>(null)
+  const sanitized = sanitizeImageSrc(course.thumbnailUrl, fallbackImage)
+  const imgSrc = failedSrc === sanitized ? fallbackImage : sanitized
+  const isLocalImage = imgSrc.startsWith('/')
   const accentColor = course.accent || '#b7f34a'
   const featuresList = (course.features && course.features.length > 0)
     ? course.features
@@ -20,16 +25,25 @@ export function CourseCard({ course }: { course: Course }) {
           href={`/courses/${course.id}`}
           className="relative block h-48 w-full overflow-hidden text-left"
         >
-          <img
-            src={imageSource}
-            alt={course.title}
-            onError={(e) => {
-              const target = e.target as HTMLImageElement
-              target.onerror = null
-              target.src = fallbackImage
-            }}
-            className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
-          />
+          {isLocalImage ? (
+            <Image
+              src={imgSrc}
+              alt={course.title}
+              width={400}
+              height={192}
+              sizes="(max-width: 640px) 360px, 400px"
+              quality={65}
+              onError={() => setFailedSrc(sanitized)}
+              className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+            />
+          ) : (
+            <img
+              src={imgSrc}
+              alt={course.title}
+              onError={() => setFailedSrc(sanitized)}
+              className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+            />
+          )}
           <div className="absolute inset-0 bg-gradient-to-t from-[#07110e] via-transparent to-transparent" />
           <span className="absolute left-4 top-4 rounded-full bg-[#07110e]/85 px-3 py-1 text-xs font-bold text-white backdrop-blur">
             {course.level}
@@ -43,7 +57,7 @@ export function CourseCard({ course }: { course: Course }) {
         </Link>
 
         <div className="p-5">
-          <p className="mb-2 text-xs font-medium text-slate-500">{course.subtitle}</p>
+          <p className="mb-2 text-xs font-medium text-slate-400">{course.subtitle}</p>
           <Link
             href={`/courses/${course.id}`}
             className="text-left font-display text-xl font-bold text-white hover:text-[#b7f34a] transition block"
@@ -75,7 +89,7 @@ export function CourseCard({ course }: { course: Course }) {
       <div className="p-5 pt-0 flex items-center justify-between border-t border-white/[.04]">
         <div>
           <strong className="text-xl text-white font-display">{course.price}</strong>
-          <del className="ml-2 text-xs text-slate-500">{course.oldPrice}</del>
+          <del className="ml-2 text-xs text-slate-400">{course.oldPrice}</del>
         </div>
         <div className="flex gap-2">
           <Link

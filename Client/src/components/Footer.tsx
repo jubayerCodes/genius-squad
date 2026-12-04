@@ -52,18 +52,18 @@ export function Footer() {
           </p>
         </div>
 
-        <div>
-          <h4 className="mb-4 font-display text-xs font-bold uppercase tracking-wider text-white">দ্রুত লিংক</h4>
-          <button onClick={() => scrollTo('courses')} className="mb-2.5 block text-xs text-slate-400 hover:text-white transition">
+        <div className="flex flex-col items-start">
+          <h4 className="mb-2 font-display text-xs font-bold uppercase tracking-wider text-white">দ্রুত লিংক</h4>
+          <button onClick={() => scrollTo('courses')} className="inline-flex min-h-7 items-center py-1.5 text-xs text-slate-400 hover:text-white transition">
             কোর্সসমূহ
           </button>
-          <button onClick={() => scrollTo('about')} className="mb-2.5 block text-xs text-slate-400 hover:text-white transition">
+          <button onClick={() => scrollTo('about')} className="inline-flex min-h-7 items-center py-1.5 text-xs text-slate-400 hover:text-white transition">
             আমাদের সম্পর্কে
           </button>
-          <button onClick={() => alert('প্রাইভেসি পলিসি পেজ শীঘ্রই আসছে।')} className="mb-2.5 block text-xs text-slate-400 hover:text-white transition">
+          <button onClick={() => alert('প্রাইভেসি পলিসি পেজ শীঘ্রই আসছে।')} className="inline-flex min-h-7 items-center py-1.5 text-xs text-slate-400 hover:text-white transition">
             প্রাইভেসি পলিসি
           </button>
-          <button onClick={() => alert('শর্তাবলী পেজ শীঘ্রই আসছে।')} className="mb-2.5 block text-xs text-slate-400 hover:text-white transition">
+          <button onClick={() => alert('শর্তাবলী পেজ শীঘ্রই আসছে।')} className="inline-flex min-h-7 items-center py-1.5 text-xs text-slate-400 hover:text-white transition">
             শর্তাবলী
           </button>
         </div>
@@ -74,11 +74,11 @@ export function Footer() {
             <Icon name="phone" size={15} /> ০১৭০০-০০০০০০
           </p>
           <p className="text-xs text-slate-400">support@geniussquad.com</p>
-          <p className="mt-3 text-[11px] text-slate-500">ধানমন্ডি, ঢাকা - ১২০৯, বাংলাদেশ</p>
+          <p className="mt-3 text-[11px] text-slate-400">ধানমন্ডি, ঢাকা - ১২০৯, বাংলাদেশ</p>
         </div>
       </div>
 
-      <div className="border-t border-white/[.05] py-5 text-center text-xs text-slate-500">
+      <div className="border-t border-white/[.05] py-5 text-center text-xs text-slate-400">
         © ২০২৬ Genius Squad. সর্বস্বত্ব সংরক্ষিত।
       </div>
     </footer>

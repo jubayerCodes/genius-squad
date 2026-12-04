@@ -19,6 +19,14 @@ export default function RootLayout({
 }) {
   return (
     <html lang="bn" className="scroll-smooth" data-scroll-behavior="smooth">
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;600;700&family=Manrope:wght@600;700;800&display=swap"
+        />
+      </head>
       <body className="min-h-screen bg-[#07110e] text-slate-300 font-sans selection:bg-[#b7f34a] selection:text-[#07110e] flex flex-col justify-between">
         <AuthProvider>
           <Header />

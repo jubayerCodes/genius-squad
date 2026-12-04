@@ -1,11 +1,20 @@
 'use client'
 
-import { use, useState, FormEvent } from 'react'
+import { use, useState, useEffect, FormEvent } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { INITIAL_COURSES, Enrollment, saveEnrollment } from '../../../../data/mockData'
+import {
+  INITIAL_COURSES,
+  Course,
+  Enrollment,
+  saveEnrollment,
+  formatBdPhoneBengali,
+  toBengaliNumber,
+} from '../../../../data/mockData'
 import { useAuth } from '../../../../context/AuthContext'
-import { apiClient } from '../../../../lib/apiClient'
+import { apiClient, PaymentSettings } from '../../../../lib/apiClient'
+import { sanitizeImageSrc } from '../../../../lib/safeUrl'
+import PaymentQrDisplay from '../../../../components/PaymentQrDisplay'
 
 export default function CoursePaymentPage({
   params,
@@ -16,7 +25,17 @@ export default function CoursePaymentPage({
   const router = useRouter()
   const { user, pendingEnrollmentData, setEnrollments } = useAuth()
 
-  const course = INITIAL_COURSES.find((c) => c.id === resolvedParams.id)
+  const initialCourse = INITIAL_COURSES.find((c) => c.id === resolvedParams.id)
+  const [course, setCourse] = useState<Course | undefined>(initialCourse)
+  const [isLoadingCourse, setIsLoadingCourse] = useState(!initialCourse)
+
+  const [paymentSettings, setPaymentSettings] = useState<PaymentSettings>({
+    bkashNumber: '01700000000',
+    nagadNumber: '01700000000',
+    bkashQrUrl: null,
+    nagadQrUrl: null,
+  })
+  const [isLoadingSettings, setIsLoadingSettings] = useState(true)
 
   const [method, setMethod] = useState<'bKash' | 'Nagad'>('bKash')
   const [senderNumber, setSenderNumber] = useState(pendingEnrollmentData?.phone || user?.phone || '')
@@ -25,8 +44,76 @@ export default function CoursePaymentPage({
   const [errorMsg, setErrorMsg] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
 
-  const TARGET_NUMBER = '০১৭০০-০০০০০০'
-  const RAW_TARGET_NUMBER = '01700000000'
+  useEffect(() => {
+    let mounted = true
+
+    const loadPaymentSettings = async () => {
+      try {
+        const res = await apiClient.getPaymentSettings()
+        if (mounted && res.data?.settings) {
+          setPaymentSettings(res.data.settings)
+        }
+      } catch {
+        // Retain safe defaults if settings endpoint is temporarily unavailable
+      } finally {
+        if (mounted) {
+          setIsLoadingSettings(false)
+        }
+      }
+    }
+
+    const loadLiveCourse = async () => {
+      try {
+        const res = await apiClient.getCourse(resolvedParams.id)
+        if (mounted && res.data?.course) {
+          const c = res.data.course
+          setCourse({
+            id: c.id,
+            title: c.title,
+            subtitle: c.subtitle || '',
+            level: c.level === 'SSC' || c.level === 'HSC' ? c.level : 'SSC',
+            price: typeof c.price === 'number' ? `৳${toBengaliNumber(c.price)}` : c.price || '৳০',
+            rawPrice: typeof c.price === 'number' ? c.price : 0,
+            oldPrice: typeof c.oldPrice === 'number' ? `৳${toBengaliNumber(c.oldPrice)}` : c.oldPrice || '',
+            subjects: c.subjects || [],
+            features: c.services || c.features || [],
+            description: c.description || c.subtitle || '',
+            accent: c.accent || '#b7f34a',
+            thumbnailUrl: c.thumbnailUrl || null,
+          })
+        }
+      } catch {
+        // Fallback to initial static catalog if offline
+      } finally {
+        if (mounted) {
+          setIsLoadingCourse(false)
+        }
+      }
+    }
+
+    loadPaymentSettings()
+    loadLiveCourse()
+
+    return () => {
+      mounted = false
+    }
+  }, [resolvedParams.id])
+
+  const rawTargetNumber =
+    method === 'bKash' ? paymentSettings.bkashNumber : paymentSettings.nagadNumber
+  const formattedTargetNumber = formatBdPhoneBengali(rawTargetNumber)
+  const activeQrUrl =
+    method === 'bKash' ? paymentSettings.bkashQrUrl : paymentSettings.nagadQrUrl
+  const hasActiveQr = Boolean(!isLoadingSettings && sanitizeImageSrc(activeQrUrl, ''))
+
+  if (isLoadingCourse && !course) {
+    return (
+      <main className="mx-auto max-w-[760px] px-5 py-24 text-center">
+        <div className="mx-auto h-8 w-8 animate-spin rounded-full border-2 border-[#b7f34a] border-t-transparent" />
+        <p className="mt-4 text-sm text-slate-400">কোর্সের তথ্য লোড হচ্ছে...</p>
+      </main>
+    )
+  }
 
   if (!course) {
     return (
@@ -41,7 +128,7 @@ export default function CoursePaymentPage({
   }
 
   const handleCopy = () => {
-    navigator.clipboard.writeText(RAW_TARGET_NUMBER)
+    navigator.clipboard.writeText(rawTargetNumber)
     setCopied(true)
     setTimeout(() => setCopied(false), 2000)
   }
@@ -119,7 +206,7 @@ export default function CoursePaymentPage({
         <div className="flex items-center justify-between gap-4 mb-4">
           <Link
             href={`/courses/${course.id}/enroll`}
-            className="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-white transition"
+            className="inline-flex min-h-7 items-center gap-1.5 py-1.5 text-xs text-slate-400 hover:text-white transition"
           >
             ← পূর্ববর্তী ধাপে ফিরে যান
           </Link>
@@ -132,7 +219,9 @@ export default function CoursePaymentPage({
             পেমেন্ট সম্পন্ন করুন
           </h1>
           <p className="mt-2 text-sm text-slate-400">
-            নিচের QR কোড স্ক্যান করে অথবা নম্বরে Send Money করে ট্রানজেকশন আইডি সাবমিট করুন।
+            {hasActiveQr
+              ? 'নিচের QR কোড স্ক্যান করে অথবা নম্বরে Send Money করে ট্রানজেকশন আইডি সাবমিট করুন।'
+              : 'নিচের নম্বরে Send Money করে ট্রানজেকশন আইডি সাবমিট করুন।'}
           </p>
         </div>
       </div>
@@ -180,50 +269,29 @@ export default function CoursePaymentPage({
           </button>
         </div>
 
-        {/* QR Code & Account Box */}
+        {/* QR Code (Optional) & Account Box */}
         <div className="mt-6 rounded-2xl border border-dashed border-white/15 bg-white/[.02] p-6 text-center">
-          <div className="mx-auto size-48 rounded-2xl bg-white p-3 shadow-xl grid place-items-center relative group">
-            {/* Stylized QR Code Representation */}
-            <svg viewBox="0 0 100 100" className="size-full">
-              {/* Corner markers */}
-              <rect x="5" y="5" width="28" height="28" rx="4" fill="#07110e" />
-              <rect x="9" y="9" width="20" height="20" rx="2" fill="white" />
-              <rect x="13" y="13" width="12" height="12" fill="#07110e" />
+          {!isLoadingSettings && (
+            <PaymentQrDisplay method={method} qrUrl={activeQrUrl} className="mb-4" />
+          )}
 
-              <rect x="67" y="5" width="28" height="28" rx="4" fill="#07110e" />
-              <rect x="71" y="9" width="20" height="20" rx="2" fill="white" />
-              <rect x="75" y="13" width="12" height="12" fill="#07110e" />
-
-              <rect x="5" y="67" width="28" height="28" rx="4" fill="#07110e" />
-              <rect x="9" y="71" width="20" height="20" rx="2" fill="white" />
-              <rect x="13" y="75" width="12" height="12" fill="#07110e" />
-
-              {/* Data matrix pattern */}
-              <rect x="38" y="10" width="8" height="8" fill="#07110e" />
-              <rect x="50" y="10" width="10" height="8" fill="#07110e" />
-              <rect x="38" y="24" width="22" height="6" fill="#07110e" />
-              <rect x="10" y="38" width="22" height="8" fill="#07110e" />
-              <rect x="38" y="38" width="24" height="24" rx="4" fill={method === 'bKash' ? '#e2136e' : '#f7941d'} />
-              <rect x="70" y="38" width="20" height="8" fill="#07110e" />
-              <rect x="10" y="52" width="12" height="8" fill="#07110e" />
-              <rect x="70" y="52" width="14" height="10" fill="#07110e" />
-              <rect x="38" y="70" width="16" height="8" fill="#07110e" />
-              <rect x="60" y="70" width="12" height="12" fill="#07110e" />
-              <rect x="80" y="70" width="10" height="20" fill="#07110e" />
-              <rect x="38" y="84" width="28" height="8" fill="#07110e" />
-            </svg>
-            <span className="absolute bottom-1 text-[9px] font-bold text-slate-700">
-              {method} স্ক্যান করুন
-            </span>
-          </div>
-
-          <div className="mt-4 flex items-center justify-center gap-2">
+          <div className="flex flex-wrap items-center justify-center gap-2">
             <span className="text-xs text-slate-400">{method} Send Money নম্বর:</span>
-            <strong className="text-white text-base tracking-wider font-mono">{TARGET_NUMBER}</strong>
+            {isLoadingSettings ? (
+              <span className="inline-block h-5 w-32 rounded bg-white/10 animate-pulse" />
+            ) : (
+              <strong
+                data-testid="payment-target-number"
+                className="text-white text-base tracking-wider font-mono"
+              >
+                {formattedTargetNumber}
+              </strong>
+            )}
             <button
               onClick={handleCopy}
               type="button"
-              className="rounded-lg bg-white/10 px-2.5 py-1 text-xs font-semibold text-[#b7f34a] hover:bg-white/20 transition"
+              disabled={isLoadingSettings}
+              className="rounded-lg bg-white/10 px-2.5 py-1 text-xs font-semibold text-[#b7f34a] hover:bg-white/20 transition disabled:opacity-50"
             >
               {copied ? '✓ কপি হয়েছে' : 'কপি করুন'}
             </button>
@@ -232,7 +300,7 @@ export default function CoursePaymentPage({
           <div className="mt-4 text-left rounded-xl bg-white/[.02] p-4 text-xs leading-6 text-slate-400 border border-white/[.05]">
             <strong className="text-white block mb-1">পেমেন্ট করার নিয়ম:</strong>
             ১. আপনার <strong>{method}</strong> অ্যাপে গিয়ে <strong>Send Money</strong> অপশন নির্বাচন করুন।<br />
-            ২. ওপরের <strong>{TARGET_NUMBER}</strong> নম্বরে <strong>{course.price}</strong> টাকা পাঠান।<br />
+            ২. ওপরের <strong>{isLoadingSettings ? '...' : formattedTargetNumber}</strong> নম্বরে <strong>{course.price}</strong> টাকা পাঠান।<br />
             ৩. পেমেন্ট সফল হলে প্রাপ্ত SMS থেকে <strong>Transaction ID (TrxID)</strong> কপি করে নিচে দিন।
           </div>
         </div>
@@ -268,7 +336,7 @@ export default function CoursePaymentPage({
               placeholder="যেমন: 8N7A2BCX1"
               className="field font-mono uppercase tracking-wider"
             />
-            <small className="mt-1 block text-[11px] text-slate-500">
+            <small className="mt-1 block text-[11px] text-slate-400">
               * সঠিক ৮–১২ অক্ষরের TrxID লিখুন। ডুপ্লিকেট TrxID স্বয়ংক্রিয়ভাবে ব্লক করা হবে।
             </small>
           </div>

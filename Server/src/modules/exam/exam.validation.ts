@@ -5,7 +5,7 @@ export const createExamValidationSchema = z.object({
   title: z.string().trim().min(3, 'পরীক্ষার শিরোনাম কমপক্ষে ৩ অক্ষরের হতে হবে।'),
   description: z.string().trim().optional().nullable(),
   durationMinutes: z
-    .number({ required_error: 'পরীক্ষার সময় (মিনিট) নির্ধারণ করা আবশ্যক।' })
+    .number({ error: 'পরীক্ষার সময় (মিনিট) নির্ধারণ করা আবশ্যক।' })
     .int('সময় পূর্ণ সংখ্যায় (মিনিট) হতে হবে।')
     .min(1, 'পরীক্ষার সময় কমপক্ষে ১ মিনিট হতে হবে।')
     .max(300, 'পরীক্ষার সময় সর্বোচ্চ ৩০০ মিনিট হতে পারবে।'),
@@ -37,7 +37,7 @@ export const createQuestionValidationSchema = z.object({
     .min(2, 'কমপক্ষে ২টি অপশন প্রদান করতে হবে।')
     .max(5, 'সর্বোচ্চ ৫টি অপশন দেওয়া যাবে।'),
   correctOption: z
-    .number({ required_error: 'অবশ্যই সঠিক উত্তর (Answer Sheet) নির্বাচন করতে হবে।' })
+    .number({ error: 'অবশ্যই সঠিক উত্তর (Answer Sheet) নির্বাচন করতে হবে।' })
     .int()
     .nonnegative(),
   explanation: z.string().trim().optional().nullable(),

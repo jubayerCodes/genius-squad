@@ -5,6 +5,7 @@ import { CourseRoutes } from '../modules/course/course.route.js';
 import { EnrollmentRoutes } from '../modules/enrollment/enrollment.route.js';
 import { AdminRoutes } from '../modules/admin/admin.route.js';
 import { ExamRoutes } from '../modules/exam/exam.route.js';
+import { PaymentSettingsRoutes } from '../modules/paymentSettings/paymentSettings.route.js';
 
 const router = Router();
 
@@ -33,6 +34,10 @@ const moduleRoutes: ModuleRoute[] = [
   {
     path: '/exams',
     route: ExamRoutes,
+  },
+  {
+    path: '/payment-settings',
+    route: PaymentSettingsRoutes,
   },
   {
     path: '/admin',

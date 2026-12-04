@@ -6,6 +6,15 @@ export interface ApiResponse<T = any> {
   errors?: Array<{ field: string; message: string }>;
 }
 
+export interface PaymentSettings {
+  bkashNumber: string;
+  nagadNumber: string;
+  bkashQrUrl: string | null;
+  nagadQrUrl: string | null;
+  updatedBy?: string | null;
+  updatedAt?: string;
+}
+
 async function request<T = any>(
   endpoint: string,
   options: RequestInit = {}
@@ -254,6 +263,44 @@ export const apiClient = {
   getExamResult: (id: string) => request(`/api/v1/exams/${id}/result`),
 
   getExamLeaderboard: (id: string) => request(`/api/v1/exams/${id}/leaderboard`),
+
+  // Payment Settings (Public Read & Admin Update)
+  getPaymentSettings: () =>
+    request<{ settings: PaymentSettings }>('/api/v1/payment-settings'),
+
+  getAdminPaymentSettings: () =>
+    request<{ settings: PaymentSettings }>('/api/v1/admin/payment-settings'),
+
+  updatePaymentSettings: (payload: {
+    bkashNumber?: string;
+    nagadNumber?: string;
+    bkashQrUrl?: string | null;
+    nagadQrUrl?: string | null;
+  }) =>
+    request<{ settings: PaymentSettings }>('/api/v1/admin/payment-settings', {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    }),
+
+  uploadPaymentQr: (method: 'bkash' | 'nagad', file: File) => {
+    const formData = new FormData();
+    formData.append('image', file);
+    return request<{
+      url: string;
+      method: 'bkash' | 'nagad';
+      mimetype: string;
+      size: number;
+      settings: PaymentSettings;
+    }>(`/api/v1/admin/payment-settings/qr/${method}`, {
+      method: 'POST',
+      body: formData,
+    });
+  },
+
+  deletePaymentQr: (method: 'bkash' | 'nagad') =>
+    request<{ settings: PaymentSettings }>(`/api/v1/admin/payment-settings/qr/${method}`, {
+      method: 'DELETE',
+    }),
 };
 
 export default apiClient;

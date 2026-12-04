@@ -163,3 +163,20 @@ model ExamSubmission {
   @@index([examId, status, totalScore, timeTakenSeconds])
   @@map("exam_submissions")
 }
+
+model PaymentSettings {
+  id               String   @id @default("default")
+  bkashNumber      String   @default("01700000000") @map("bkash_number")
+  nagadNumber      String   @default("01700000000") @map("nagad_number")
+  bkashQrUrl       String?  @map("bkash_qr_url")
+  nagadQrUrl       String?  @map("nagad_qr_url")
+  bkashQrImageData String?  @map("bkash_qr_image_data") @db.Text
+  bkashQrImageMime String?  @map("bkash_qr_image_mime")
+  nagadQrImageData String?  @map("nagad_qr_image_data") @db.Text
+  nagadQrImageMime String?  @map("nagad_qr_image_mime")
+  updatedBy        String?  @map("updated_by")
+  createdAt        DateTime @default(now()) @map("created_at")
+  updatedAt        DateTime @updatedAt @map("updated_at")
+
+  @@map("payment_settings")
+}

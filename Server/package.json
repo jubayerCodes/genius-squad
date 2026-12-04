@@ -10,7 +10,15 @@
     "postinstall": "prisma generate",
     "start": "node dist/server.js",
     "prisma:generate": "prisma generate",
-    "prisma:push": "prisma db push"
+    "prisma:push": "prisma db push",
+    "test": "vitest run",
+    "test:unit": "vitest run tests/unit",
+    "test:ops": "vitest run tests/ops",
+    "test:db": "vitest run --config vitest.db.config.ts",
+    "test:integration": "vitest run --config vitest.integration.config.ts",
+    "bench:db": "tsx tests/db/benchmarkDb.ts",
+    "test:load": "tsx tests/load/runPhase6LoadAndLb.ts",
+    "test:watch": "vitest"
   },
   "dependencies": {
     "@prisma/client": "6.4.1",
@@ -19,12 +27,15 @@
     "cors": "^2.8.5",
     "dotenv": "^16.4.7",
     "express": "^4.21.2",
+    "express-rate-limit": "^8.7.5",
+    "helmet": "^8.3.0",
     "jsonwebtoken": "^9.0.3",
     "multer": "^2.5.0",
     "prisma": "6.4.1",
-    "zod": "^3.24.2"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@types/autocannon": "^7.12.7",
     "@types/bcryptjs": "^2.4.6",
     "@types/cookie-parser": "^1.4.10",
     "@types/cors": "^2.8.17",
@@ -32,7 +43,11 @@
     "@types/jsonwebtoken": "^9.0.10",
     "@types/multer": "^2.3.0",
     "@types/node": "^22.13.10",
+    "@types/supertest": "^7.2.1",
+    "autocannon": "^9.0.0",
+    "supertest": "^7.3.2",
     "tsx": "^4.19.3",
-    "typescript": "^5.7.3"
+    "typescript": "^5.7.3",
+    "vitest": "^5.1.2"
   }
 }

@@ -7,28 +7,28 @@ import { AUTH_COOKIE_NAME, getAuthCookieOptions } from '../../lib/auth.js';
 const register = catchAsync(async (req: Request, res: Response) => {
   const result = await AuthService.registerUser(req.body);
 
-  // Set auth token in secure HTTP-only cookie
+  // Set auth token exclusively in secure HTTP-only cookie
   res.cookie(AUTH_COOKIE_NAME, result.token, getAuthCookieOptions());
 
   sendResponse(res, {
     statusCode: 201,
     success: true,
     message: 'নিবন্ধন সফল হয়েছে! জিনিয়াস স্কোয়াডে স্বাগতম।',
-    data: result,
+    data: { user: result.user },
   });
 });
 
 const login = catchAsync(async (req: Request, res: Response) => {
   const result = await AuthService.loginUser(req.body);
 
-  // Set auth token in secure HTTP-only cookie
+  // Set auth token exclusively in secure HTTP-only cookie
   res.cookie(AUTH_COOKIE_NAME, result.token, getAuthCookieOptions());
 
   sendResponse(res, {
     statusCode: 200,
     success: true,
     message: 'লগইন সফল হয়েছে!',
-    data: result,
+    data: { user: result.user },
   });
 });
 

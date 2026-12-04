@@ -88,7 +88,7 @@ export default function CourseEnrollPage({
         <div className="flex items-center justify-between gap-4 mb-4">
           <Link
             href={`/courses/${course.id}`}
-            className="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-white transition"
+            className="inline-flex min-h-7 items-center gap-1.5 py-1.5 text-xs text-slate-400 hover:text-white transition"
           >
             ← কোর্স বিস্তারিত পাতায় ফিরে যান
           </Link>
@@ -205,7 +205,7 @@ export default function CourseEnrollPage({
                 onChange={(e) => setFormData({ ...formData, facebook_url: e.target.value })}
                 className="field"
               />
-              <small className="mt-1 block text-[11px] text-slate-500">
+              <small className="mt-1 block text-[11px] text-slate-400">
                 * পেমেন্ট কনফার্মেশনের পর এই আইডির মাধ্যমে প্রাইভেট গ্রুপে জয়েন করতে হবে।
               </small>
             </div>

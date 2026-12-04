@@ -223,7 +223,7 @@ export function Auth({ mode }: AuthProps) {
                 onClick={() =>
                   alert('পাসওয়ার্ড রিসেট করতে অ্যাডমিন হটলাইনে (০১৭০০-০০০০০০) যোগাযোগ করুন।')
                 }
-                className="text-[#b7f34a] hover:underline"
+                className="inline-flex min-h-7 items-center py-1.5 text-[#b7f34a] hover:underline"
               >
                 পাসওয়ার্ড ভুলে গেছেন?
               </button>
@@ -241,7 +241,7 @@ export function Auth({ mode }: AuthProps) {
               অ্যাকাউন্ট নেই?{' '}
               <Link
                 href="/register"
-                className="font-bold text-[#b7f34a] hover:underline"
+                className="inline-flex min-h-7 items-center py-1.5 font-bold text-[#b7f34a] hover:underline"
               >
                 নতুন অ্যাকাউন্ট তৈরি করুন
               </Link>
@@ -348,7 +348,7 @@ export function Auth({ mode }: AuthProps) {
                   }
                   className="field"
                 />
-                <small className="mt-1 block text-[11px] text-slate-500">
+                <small className="mt-1 block text-[11px] text-slate-400">
                   যেমন: https://facebook.com/yourname অথবা https://fb.com/yourname
                 </small>
               </div>
@@ -381,7 +381,7 @@ export function Auth({ mode }: AuthProps) {
               ইতিমধ্যে অ্যাকাউন্ট আছে?{' '}
               <Link
                 href="/login"
-                className="font-bold text-[#b7f34a] hover:underline"
+                className="inline-flex min-h-6 items-center py-1 font-bold text-[#b7f34a] hover:underline"
               >
                 লগইন করুন
               </Link>

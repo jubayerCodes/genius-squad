@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { Enrollment, Course, INITIAL_COURSES, toBengaliNumber } from '../../data/mockData'
 import { formatBengaliNumberDecimal } from '../../lib/examHelpers'
 import { apiClient } from '../../lib/apiClient'
+import { sanitizeExternalHref } from '../../lib/safeUrl'
 import { useAuth } from '../../context/AuthContext'
 import ProtectedRoute from '../../components/ProtectedRoute'
 import { DashboardEnrollmentSkeleton } from '../../components/Skeleton'
@@ -101,14 +102,18 @@ function DashboardContent() {
             </div>
             <div>
               <span className="text-slate-500 block">ফেসবুক প্রোফাইল</span>
-              <a
-                href={user.facebook_url}
-                target="_blank"
-                rel="noreferrer"
-                className="text-[#b7f34a] hover:underline mt-1 block truncate"
-              >
-                প্রোফাইল লিংক ↗
-              </a>
+              {sanitizeExternalHref(user.facebook_url) ? (
+                <a
+                  href={sanitizeExternalHref(user.facebook_url)!}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-[#b7f34a] hover:underline mt-1 block truncate"
+                >
+                  প্রোফাইল লিংক ↗
+                </a>
+              ) : (
+                <span className="text-slate-400 mt-1 block">নির্ধারিত নয়</span>
+              )}
             </div>
           </div>
         )}
@@ -143,7 +148,7 @@ function DashboardContent() {
               const course = courses.find((c) => c.id === enrollment.courseId)
               const isApproved = enrollment.status === 'APPROVED'
               const isPending = enrollment.status === 'PENDING'
-              const groupUrl = enrollment.privateGroupUrl || course?.privateGroupUrl
+              const groupUrl = isApproved ? sanitizeExternalHref(enrollment.privateGroupUrl) : null
 
               return (
                 <div
@@ -216,17 +221,23 @@ function DashboardContent() {
                   {/* Action / Fulfillment Button */}
                   <div className="mt-6 border-t border-white/[.08] pt-4">
                     {isApproved ? (
-                      <a
-                        href={groupUrl || 'https://facebook.com'}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#1877f2] py-3 text-sm font-bold text-white shadow-[0_0_20px_rgba(24,119,242,.25)] transition hover:bg-[#166fe5]"
-                      >
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-                          <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
-                        </svg>
-                        প্রাইভেট ফেসবুক গ্রুপে যুক্ত হোন
-                      </a>
+                      groupUrl ? (
+                        <a
+                          href={groupUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#1877f2] py-3 text-sm font-bold text-white shadow-[0_0_20px_rgba(24,119,242,.25)] transition hover:bg-[#166fe5]"
+                        >
+                          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
+                          </svg>
+                          প্রাইভেট ফেসবুক গ্রুপে যুক্ত হোন
+                        </a>
+                      ) : (
+                        <div className="rounded-xl border border-white/10 bg-white/[.03] px-3 py-2.5 text-center text-xs text-slate-400">
+                          প্রাইভেট ফেসবুক গ্রুপ লিংক এখনো নির্ধারিত হয়নি।
+                        </div>
+                      )
                     ) : (
                       <Link
                         href={`/courses/${course?.id || enrollment.courseId}`}

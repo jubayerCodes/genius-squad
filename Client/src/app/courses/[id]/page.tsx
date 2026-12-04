@@ -3,6 +3,7 @@
 import { use, useState, useEffect } from 'react'
 import Link from 'next/link'
 import { INITIAL_COURSES, Course, toBengaliNumber } from '../../../data/mockData'
+import { sanitizeImageSrc } from '../../../lib/safeUrl'
 import { Icon } from '../../../components/Icon'
 import { apiClient } from '../../../lib/apiClient'
 
@@ -34,7 +35,6 @@ export default function CourseDetailsPage({
             features: c.services || c.features || [],
             description: c.description || c.subtitle || '',
             accent: c.accent || '#b7f34a',
-            privateGroupUrl: c.privateGroupUrl || 'https://facebook.com',
             thumbnailUrl: c.thumbnailUrl || null,
           }
           setCourse(liveCourse)
@@ -65,7 +65,7 @@ export default function CourseDetailsPage({
     <main className="mx-auto max-w-[1240px] px-5 py-14 lg:px-8">
       <Link
         href="/"
-        className="mb-8 inline-flex items-center gap-1.5 text-xs font-semibold text-slate-400 hover:text-white transition"
+        className="mb-8 inline-flex min-h-7 items-center gap-1.5 py-1.5 text-xs font-semibold text-slate-400 hover:text-white transition"
       >
         ← সকল কোর্সে ফিরে যান
       </Link>
@@ -74,7 +74,7 @@ export default function CourseDetailsPage({
         <div>
           <div className="relative overflow-hidden rounded-2xl border border-white/10">
             <img
-              src={course.thumbnailUrl || '/assets/course-study.jpg'}
+              src={sanitizeImageSrc(course.thumbnailUrl)}
               alt={course.title}
               onError={(e) => {
                 const target = e.target as HTMLImageElement
@@ -130,7 +130,7 @@ export default function CourseDetailsPage({
             <div className="flex items-baseline gap-3">
               <span className="font-display text-4xl font-black text-white">{course.price}</span>
               {course.oldPrice && (
-                <span className="text-base text-slate-500 line-through">{course.oldPrice}</span>
+                <span className="text-base text-slate-400 line-through">{course.oldPrice}</span>
               )}
             </div>
             <p className="mt-1 text-xs text-[#b7f34a] font-semibold">এককালীন ফি • কোনো লুকায়িত চার্জ নেই</p>
